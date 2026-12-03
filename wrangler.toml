@@ -1,0 +1,11 @@
+name = "vendamax-motor"
+main = "src/index.ts"
+compatibility_date = "2025-03-01"
+
+[assets]
+directory = "./public"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "vendamax-db"
+database_id = "5b9516d4-7f10-4c99-bb43-79da4010ea6a"
