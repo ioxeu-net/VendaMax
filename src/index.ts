@@ -29,7 +29,7 @@ export default {
       return Response.json({ ok: true }, { headers: cors });
     }
 
-    // 3. MOTOR PRINCIPAL: IDENTIFICA SELLER, EXTRAI DADOS E GERA COPY
+    // 3. MOTOR PRINCIPAL: DESEMBRULHA, FAXINA, INJETA ID DA USUÁRIA E GERA COPY
     if (url.pathname === "/api/processar" && request.method === "POST") {
       try {
         const body: any = await request.json();
@@ -40,13 +40,19 @@ export default {
           return Response.json({ ok: false, erro: "Cole o link do produto." }, { headers: cors });
         }
 
-        const infoLoja = detectarEInjetarLink(linkBruto, ids);
-        const dadosWeb = await extrairDadosProduto(linkBruto, infoLoja.loja);
-        const tituloFinal = body.tituloManual || dadosWeb.titulo;
-        const precoFinal = body.precoManual || dadosWeb.preco;
+        // Passo 1: Segue redirecionamento de links curtos e extrai dados do produto
+        const dadosWeb = await extrairDadosProduto(linkBruto);
 
+        // Passo 2: Faxina parâmetros antigos e injeta APENAS o ID informado pela usuária
+        const infoLoja = faxinarEInjetarLink(dadosWeb.urlReal || linkBruto, ids);
+
+        const tituloFinal = body.tituloManual || dadosWeb.titulo || `Oferta Especial ${infoLoja.loja}`;
+        const precoFinal = body.precoManual || dadosWeb.preco || "Confira no link";
+
+        // Passo 3: Gera 3 opções de texto persuasivo (Gemini gratuito ou templates reserva)
         const textos = await gerarTextosOferta(env, infoLoja.loja, tituloFinal, precoFinal, infoLoja.linkFinal);
 
+        // Passo 4: Registra no histórico do Banco D1
         await env.DB.prepare(
           "INSERT INTO historico_ofertas (loja, titulo, preco, link_final) VALUES (?, ?, ?, ?)"
         ).bind(infoLoja.loja, tituloFinal, precoFinal, infoLoja.linkFinal).run();
@@ -70,41 +76,95 @@ export default {
   },
 };
 
-function detectarEInjetarLink(raw: string, ids: any) {
+function extrairMlb(link: string) {
+  const m = link.match(/(MLB-?\d{6,})/i);
+  return m ? m[1].replace("-", "").toUpperCase() : null;
+}
+
+function faxinarEInjetarLink(raw: string, ids: any) {
   try {
     const u = new URL(raw);
-    const host = u.hostname.toLowerCase();
-    const baseLimpa = u.origin + u.pathname;
+    const domain = u.hostname.toLowerCase();
+    // Faxina total: apaga qualquer tag, matt_word, matt_tool, uls_trackid, fbclid, utm e extraParams
+    let linkPuro = u.origin + u.pathname;
 
-    if (host.includes("shopee")) {
-      const link = ids.shopee ? `${baseLimpa}?utm_source=an_${ids.shopee}&utm_medium=affiliates` : baseLimpa;
-      return { loja: "Shopee", linkFinal: link, aviso: ids.shopee ? "" : "Configure seu ID Shopee para comissionar." };
+    // 1. AMAZON
+    if (domain.includes("amazon.") || domain.includes("amzn.")) {
+      const matchAsin = u.pathname.match(/\/(?:dp|gp\/product)\/([A-Z0-9]{10})/i);
+      if (matchAsin) linkPuro = `https://amazon.com.br{matchAsin[1].toUpperCase()}`;
+      const tag = (ids.amazon || "").trim();
+      if (tag) {
+        return { loja: "Amazon", linkFinal: `${linkPuro}?tag=${tag}`, aviso: "" };
+      }
+      return { loja: "Amazon", linkFinal: linkPuro, aviso: "Link limpo! Salve sua Tag Amazon para comissionar." };
     }
-    if (host.includes("amazon") || host.includes("amzn")) {
-      const link = ids.amazon ? `${baseLimpa}?tag=${ids.amazon}` : baseLimpa;
-      return { loja: "Amazon", linkFinal: link, aviso: ids.amazon ? "" : "Configure sua Tag Amazon para comissionar." };
+
+    // 2. SHOPEE
+    if (domain.includes("shopee.") || domain.includes("shp.ee")) {
+      const trackId = (ids.shopee || "").trim();
+      if (trackId) {
+        return { loja: "Shopee", linkFinal: `${linkPuro}?uls_trackid=${trackId}`, aviso: "" };
+      }
+      return { loja: "Shopee", linkFinal: linkPuro, aviso: "Link limpo! Salve seu ID Shopee para comissionar." };
     }
-    if (host.includes("magazineluiza") || host.includes("magalu") || host.includes("magazinevoce")) {
-      return { loja: "Magalu", linkFinal: raw, aviso: "Use o botão Lu Creator se precisar gerar o link da sua loja." };
+
+    // 3. MERCADO LIVRE
+    if (domain.includes("mercadolivre.") || domain.includes("mercadolibre.") || domain.includes("meli.la")) {
+      const mlb = extrairMlb(raw);
+      const word = (ids.mlWord || "").trim();
+      const tool = (ids.mlTool || "").trim();
+      if (mlb && word && tool) {
+        return {
+          loja: "Mercado Livre",
+          linkFinal: `https://mercadolivre.com.br{mlb}?matt_word=${word}&matt_tool=${tool}`,
+          aviso: ""
+        };
+      }
+      const destinoLimpo = mlb ? `https://mercadolivre.com.br{mlb}` : linkPuro;
+      return {
+        loja: "Mercado Livre",
+        linkFinal: destinoLimpo,
+        aviso: "Link limpo! Salve seu matt_word e matt_tool para rastrear comissão."
+      };
     }
-    if (host.includes("mercadolivre") || host.includes("mercadolivre") || host.includes("meli.la")) {
-      return { loja: "Mercado Livre", linkFinal: raw, aviso: "Use o link encurtado oficial da central Mercado Livre Afiliados." };
+
+    // 4. MAGALU
+    if (domain.includes("magazinevoce.") || domain.includes("magazineluiza.") || domain.includes("maga.lu")) {
+      const lojaMagalu = (ids.magalu || "").trim().replace(/^\/+|\/+$/g, "");
+      let caminho = u.pathname.replace(/^\/magazine[^/]+/i, "");
+      if (!caminho.startsWith("/")) caminho = "/" + caminho;
+      if (lojaMagalu) {
+        return {
+          loja: "Magalu",
+          linkFinal: `https://magazinevoce.com.br{lojaMagalu}${caminho}`,
+          aviso: ""
+        };
+      }
+      return {
+        loja: "Magalu",
+        linkFinal: linkPuro,
+        aviso: "Salve o nome da sua loja Magalu (ex: magazinehdmicroloja) para trocar automaticamente."
+      };
     }
-    return { loja: "Outra Loja", linkFinal: raw, aviso: "" };
+
+    return { loja: "Oferta", linkFinal: linkPuro, aviso: "" };
   } catch {
-    return { loja: "Link Direto", linkFinal: raw, aviso: "" };
+    return { loja: "Oferta", linkFinal: raw, aviso: "" };
   }
 }
 
-async function extrairDadosProduto(url: string, loja: string) {
-  let titulo = `Oferta Especial ${loja}`;
-  let preco = "Confira no link";
+async function extrairDadosProduto(url: string) {
+  let titulo = "";
+  let preco = "";
   let imagem = "";
+  let urlReal = url;
 
   try {
     const resp = await fetch(url, {
+      redirect: "follow",
       headers: { "User-Agent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://google.com)" }
     });
+    if (resp.url) urlReal = resp.url;
     const html = await resp.text();
 
     const ogTitle = html.match(/<meta[^>]+property=["']og:title["'][^>]+content=["']([^"']+)["']/i)
@@ -116,10 +176,8 @@ async function extrairDadosProduto(url: string, loja: string) {
 
     const matchPreco = html.match(/R\$\s?\d{1,3}(?:\.\d{3})*,\d{2}/);
     if (matchPreco) preco = matchPreco[0];
-  } catch {
-    // Mantém valores padrão se a loja bloquear leitura direta
-  }
-  return { titulo, preco, imagem };
+  } catch {}
+  return { titulo, preco, imagem, urlReal };
 }
 
 async function gerarTextosOferta(env: Env, loja: string, titulo: string, preco: string, link: string) {
@@ -138,9 +196,7 @@ async function gerarTextosOferta(env: Env, loja: string, titulo: string, preco: 
       const bruto = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
       const lista = bruto.split("###").map((s: string) => s.trim()).filter(Boolean);
       if (lista.length >= 2) return lista.slice(0, 3);
-    } catch {
-      // Cai silenciosamente no plano B gratuito offline
-    }
+    } catch {}
   }
 
   return [
