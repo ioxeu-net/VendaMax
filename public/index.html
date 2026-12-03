@@ -9,110 +9,64 @@
   <link href="https://googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Playfair+Display:ital,wght@0,800;1,800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #130920;
-      --surface: #1E1033;
-      --surface-2: #2A1747;
-      --rosa: #F8B4D9;
-      --ouro: #F5C352;
-      --ouro-dark: #D49B27;
-      --texto: #F8F5FC;
-      --suave: #CBB8DC;
-      --borda: rgba(248, 180, 217, 0.22);
-      --zap: #25D366;
+      --bg: #130920; --surface: #1E1033; --surface-2: #2A1747;
+      --rosa: #F8B4D9; --ouro: #F5C352; --ouro-dark: #D49B27;
+      --texto: #F8F5FC; --suave: #CBB8DC; --borda: rgba(248, 180, 217, 0.22); --zap: #25D366;
     }
     * { box-sizing: border-box; }
-    body {
-      margin: 0; padding: 16px;
-      background: var(--bg); color: var(--texto);
-      font-family: 'Inter', system-ui, sans-serif;
-    }
+    body { margin: 0; padding: 16px; background: var(--bg); color: var(--texto); font-family: 'Inter', system-ui, sans-serif; }
     .container { max-width: 640px; margin: 0 auto; }
     header { text-align: center; padding: 12px 0 18px; border-bottom: 1px solid var(--borda); margin-bottom: 18px; }
     header h1 { margin: 0; color: var(--ouro); font-size: 26px; }
     header p { margin: 4px 0 0; color: var(--rosa); font-size: 13px; font-weight: 600; }
-
-    .card {
-      background: var(--surface); border: 1px solid var(--borda);
-      border-radius: 20px; padding: 18px; margin-bottom: 16px;
-    }
+    .card { background: var(--surface); border: 1px solid var(--borda); border-radius: 20px; padding: 18px; margin-bottom: 16px; }
     .card h2 { margin: 0 0 12px; font-size: 17px; color: var(--rosa); }
     .label { display: block; font-size: 12px; font-weight: 700; color: var(--rosa); margin: 10px 0 5px; }
     .field {
-      width: 100%; border: 1.5px solid rgba(245, 195, 82, 0.38);
-      background: #10071B; color: var(--texto); border-radius: 12px;
-      padding: 11px 13px; font-size: 14px; font-weight: 600; outline: none;
+      width: 100%; border: 1.5px solid rgba(245, 195, 82, 0.38); background: #10071B;
+      color: var(--texto); border-radius: 12px; padding: 11px 13px; font-size: 14px; font-weight: 600; outline: none;
     }
     .field:focus { border-color: var(--ouro); }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-
     .btn-ouro {
       width: 100%; min-height: 46px; border: none; border-radius: 12px;
       background: linear-gradient(135deg, var(--ouro), var(--ouro-dark));
       color: #130920; font-weight: 800; font-size: 15px; cursor: pointer; margin-top: 12px;
     }
     .btn-sec {
-      min-height: 40px; padding: 8px 12px; border: 1px solid var(--rosa);
-      background: var(--surface-2); color: var(--rosa); border-radius: 10px;
-      font-weight: 700; font-size: 13px; cursor: pointer;
+      min-height: 38px; padding: 8px 12px; border: 1px solid var(--rosa);
+      background: var(--surface-2); color: var(--rosa); border-radius: 10px; font-weight: 700; font-size: 13px; cursor: pointer;
     }
     .btn-zap {
       width: 100%; min-height: 46px; border: none; border-radius: 12px;
-      background: var(--zap); color: #081C0E; font-weight: 800; font-size: 15px;
-      cursor: pointer; margin-top: 8px;
+      background: var(--zap); color: #081C0E; font-weight: 800; font-size: 15px; cursor: pointer; margin-top: 8px;
     }
-
-    /* CARTAZ VINTAGE ANOS 60/70 (DOM PURO SEM CANVAS) */
     .cartaz-vintage {
-      position: relative; width: 100%; max-width: 380px; margin: 14px auto;
-      padding: 22px 18px; border-radius: 18px;
-      background: #F3E7CE; color: #1A2A24;
-      border: 6px double #134B3E;
-      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.5);
-      text-align: center; overflow: hidden;
+      position: relative; width: 100%; max-width: 380px; margin: 14px auto; padding: 22px 18px; border-radius: 18px;
+      background: #F3E7CE; color: #1A2A24; border: 6px double #134B3E; box-shadow: 0 14px 30px rgba(0, 0, 0, 0.5); text-align: center;
     }
     .cartaz-faixa {
-      background: #134B3E; color: #F3E7CE; padding: 6px 14px;
-      border-radius: 99px; font-size: 11px; font-weight: 800;
-      letter-spacing: 1px; text-transform: uppercase; display: inline-block;
+      background: #134B3E; color: #F3E7CE; padding: 6px 14px; border-radius: 99px;
+      font-size: 11px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; display: inline-block;
     }
-    .cartaz-titulo {
-      font-family: 'Playfair Display', Georgia, serif;
-      font-size: 22px; line-height: 1.15; margin: 12px 0; font-weight: 800;
-    }
+    .cartaz-titulo { font-family: 'Playfair Display', Georgia, serif; font-size: 22px; line-height: 1.15; margin: 12px 0; font-weight: 800; }
     .cartaz-moldura-foto {
-      width: 210px; height: 210px; margin: 10px auto;
-      border-radius: 50%; border: 5px solid #134B3E;
-      background: #FFFFFF; overflow: hidden;
-      display: flex; align-items: center; justify-content: center;
+      width: 210px; height: 210px; margin: 10px auto; border-radius: 50%; border: 5px solid #134B3E;
+      background: #FFFFFF; overflow: hidden; display: flex; align-items: center; justify-content: center;
     }
     .cartaz-moldura-foto img { width: 100%; height: 100%; object-fit: cover; }
     .cartaz-selo-preco {
-      display: inline-block; background: #D9532F; color: #FFFFFF;
-      padding: 10px 22px; border-radius: 14px; margin-top: 8px;
-      font-size: 22px; font-weight: 800; transform: rotate(-2deg);
-      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.25);
+      display: inline-block; background: #D9532F; color: #FFFFFF; padding: 10px 22px; border-radius: 14px;
+      margin-top: 8px; font-size: 22px; font-weight: 800; transform: rotate(-2deg); box-shadow: 0 6px 14px rgba(0, 0, 0, 0.25);
     }
-    .cartaz-rodape {
-      margin-top: 12px; font-size: 11px; font-weight: 700; opacity: 0.85;
-      border-top: 1px dashed currentColor; padding-top: 8px;
-    }
-
+    .cartaz-rodape { margin-top: 12px; font-size: 11px; font-weight: 700; opacity: 0.85; border-top: 1px dashed currentColor; padding-top: 8px; }
     .temas-row { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin-bottom: 10px; }
-    .copy-box {
-      background: #10071B; border: 1px solid var(--borda); border-radius: 12px;
-      padding: 12px; margin-bottom: 10px;
-    }
-    .copy-box pre {
-      white-space: pre-wrap; font-family: inherit; font-size: 13px;
-      margin: 0 0 8px; color: var(--texto);
-    }
+    .copy-box { background: #10071B; border: 1px solid var(--borda); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
     .hidden { display: none !important; }
   </style>
 </head>
 <body>
-
 <div class="container">
-    <!-- TRAVA DE ACESSO (AFILIADA) -->
   <div id="tela-bloqueio" class="card" style="border-color: var(--ouro); text-align: center;">
     <h2 style="color: var(--ouro);">🔐 Acesso Exclusivo VendaMax</h2>
     <p style="font-size: 13px; color: var(--suave);">Digite sua chave de assinatura ou assine no PIX para liberar o motor 24/7.</p>
@@ -125,19 +79,16 @@
     </div>
   </div>
 
-  <!-- BOTÃO DISCRETO DA CENTRAL ADMIN -->
   <div style="text-align: right; margin-bottom: 10px;">
     <button class="btn-sec" style="font-size: 11px; padding: 5px 10px;" onclick="abrirCentralAdmin()">⚙️ Central Admin</button>
   </div>
 
-  <!-- PAINEL ADMIN PROTEGIDO POR ADMIN_KEY -->
   <div id="painel-admin" class="card hidden" style="border-color: var(--ouro); background: #160B26;">
     <h2>📊 Central de Controle (Vendas & Afiliadas)</h2>
     <div id="admin-login-box">
       <input type="password" id="input-admin-key" class="field" placeholder="Digite sua ADMIN_KEY secreta...">
       <button class="btn-ouro" onclick="carregarResumoAdmin()">🔓 Entrar no Painel</button>
     </div>
-
     <div id="admin-conteudo" class="hidden">
       <div class="grid-2" style="margin-bottom: 12px;">
         <div style="background: #10071B; padding: 12px; border-radius: 12px; text-align: center; border: 1px solid var(--borda);">
@@ -149,7 +100,6 @@
           <div id="adm-ativas" style="font-size: 24px; font-weight: 800; color: var(--zap);">0</div>
         </div>
       </div>
-
       <label class="label">➕ Gerar Nova Chave (Após receber PIX):</label>
       <input type="text" id="adm-nome-cliente" class="field" placeholder="Nome da afiliada (Ex: Mariana Silva)">
       <div class="grid-2" style="margin-top: 8px;">
@@ -161,408 +111,223 @@
         <button class="btn-ouro" style="margin-top: 0;" onclick="gerarChaveAdmin()">⚡ Gerar Chave</button>
       </div>
       <div id="adm-chave-gerada" class="hidden" style="margin-top: 10px; padding: 10px; background: #10071B; border: 1px solid var(--zap); border-radius: 10px; font-size: 13px;"></div>
-
       <label class="label" style="margin-top: 14px;">📋 Lista de Afiliadas Cadastradas:</label>
       <div id="adm-lista-afiliadas" style="max-height: 180px; overflow-y: auto; font-size: 12px;"></div>
     </div>
   </div>
+
   <header>
     <h1>⚡ VENDAMAX STUDIO</h1>
     <p>Motor 24/7 Multi-Seller & Cartazes Retrô Anos 60/70</p>
   </header>
 
-  <!-- 1. IDS DE AFILIADA -->
   <div class="card">
     <h2>🔑 1. Seus Códigos de Afiliada</h2>
     <div class="grid-2">
-      <div>
-        <label class="label">ID Shopee:</label>
-        <input type="text" id="cfg-shopee" class="field" placeholder="Ex: 18392010">
-      </div>
-      <div>
-        <label class="label">Tag Amazon:</label>
-        <input type="text" id="cfg-amazon" class="field" placeholder="Ex: sualoja-20">
-      </div>
+      <div><label class="label">ID Shopee (uls_trackid):</label><input type="text" id="cfg-shopee" class="field" placeholder="Ex: 18338650355"></div>
+      <div><label class="label">Tag Amazon:</label><input type="text" id="cfg-amazon" class="field" placeholder="Ex: sualoja-20"></div>
+      <div><label class="label">Loja Magalu:</label><input type="text" id="cfg-magalu" class="field" placeholder="Ex: magazinehdmicroloja"></div>
+      <div><label class="label">ML matt_word:</label><input type="text" id="cfg-mlword" class="field" placeholder="Ex: ml2024..."></div>
     </div>
-    <button class="btn-sec" style="width:100%; margin-top:10px;" onclick="salvarConfig()">💾 Salvar IDs no Aparelho</button>
+    <label class="label">ML matt_tool:</label>
+    <input type="text" id="cfg-mltool" class="field" placeholder="Ex: 21171981">
+    <button class="btn-sec" style="width:100%; margin-top:10px;" onclick="salvarConfig()">💾 Salvar Todos os IDs no Aparelho</button>
   </div>
 
-  <!-- 2. TERMINAL DE ENTRADA -->
   <div class="card">
     <h2>🚀 2. Cole o Link da Oferta</h2>
     <input type="text" id="input-link" class="field" placeholder="Cole link da Shopee, Amazon, Magalu ou Mercado Livre...">
     <button id="btn-gerar" class="btn-ouro" onclick="processarOferta()">✨ Buscar Produto & Montar Cartaz Retrô</button>
     <p id="status-msg" style="font-size:13px; color:var(--ouro); text-align:center; margin:8px 0 0;"></p>
   </div>
-  <!-- 3. RESULTADO: CARTAZ VINTAGE & TEXTOS -->
+
   <div id="area-resultado" class="hidden">
     <div class="card">
       <h2>🎨 3. Cartaz Retrô Anos 60/70</h2>
       <div id="lista-molduras" class="temas-row"></div>
-
       <div id="cartaz-vintage" class="cartaz-vintage">
         <div id="res-faixa" class="cartaz-faixa">✦ OFERTA VIP ✦</div>
         <div id="res-titulo" class="cartaz-titulo">Produto em Promoção</div>
-        <div class="cartaz-moldura-foto">
-          <img id="res-img" alt="Produto" class="hidden">
-        </div>
+        <div class="cartaz-moldura-foto"><img id="res-img" alt="Produto" class="hidden"></div>
         <div id="res-preco" class="cartaz-selo-preco">R$ 99,00</div>
         <div id="res-rodape" class="cartaz-rodape">✦ GARANTA O SEU NO LINK ✦</div>
       </div>
     </div>
-
     <div class="card">
       <h2>📣 4. Textos Prontos para Disparar</h2>
       <div id="lista-copys"></div>
     </div>
   </div>
 
-  <!-- 4. ACERVO CRIATIVO DO BANCO D1 -->
   <div class="card">
     <h2>📚 5. Cofre Criativo (CTAs & Trilhas)</h2>
-    <div id="box-acervo">Carregando acervo do banco D1...</div>
-  </div>
-</div>
-  <script>
-  let dadosAtuais = {
-    loja: "Oferta VIP",
-    titulo: "Produto em Promoção",
-    preco: "R$ 99",
-    imagem: "",
-    linkFinal: ""
-  };
+    // 5. MOTOR PRINCIPAL: DESEMBRULHA, FAXINA, INJETA ID DA USUÁRIA E GERA COPY
+    if (url.pathname === "/api/processar" && request.method === "POST") {
+      try {
+        const body: any = await request.json();
+        const linkBruto = (body.link || "").trim();
+        const ids = body.ids || {};
 
-  let moldurasDisponiveis = [
-    {
-      titulo: "Cartaz 1960 (Verde & Laranja)",
-      estilo: { bg: "#F3E7CE", primaria: "#134B3E", destaque: "#D9532F", texto: "#1A2A24", selo: "OFERTA ESPECIAL" }
-    },
-    {
-      titulo: "Vitrola 1970 (Mostarda & Marrom)",
-      estilo: { bg: "#F7EDD4", primaria: "#4A2C18", destaque: "#E08E1B", texto: "#2B180C", selo: "ACHADINHO VIP" }
-    },
-    {
-      titulo: "Gala 60s (Roxo & Ouro)",
-      estilo: { bg: "#1A0D2B", primaria: "#F5C352", destaque: "#F8B4D9", texto: "#F8F5FC", selo: "PREÇO IMBATÍVEL" }
+        if (!linkBruto) {
+          return Response.json({ ok: false, erro: "Cole o link do produto." }, { headers: cors });
+        }
+
+        const dadosWeb = await extrairDadosProduto(linkBruto);
+        const infoLoja = faxinarEInjetarLink(dadosWeb.urlReal || linkBruto, ids);
+
+        const tituloFinal = body.tituloManual || dadosWeb.titulo || `Oferta Especial ${infoLoja.loja}`;
+        const precoFinal = body.precoManual || dadosWeb.preco || "Confira no link";
+
+        const textos = await gerarTextosOferta(env, infoLoja.loja, tituloFinal, precoFinal, infoLoja.linkFinal);
+
+        await env.DB.prepare(
+          "INSERT INTO historico_ofertas (loja, titulo, preco, link_final) VALUES (?, ?, ?, ?)"
+        ).bind(infoLoja.loja, tituloFinal, precoFinal, infoLoja.linkFinal).run();
+
+        return Response.json({
+          ok: true,
+          loja: infoLoja.loja,
+          avisoLoja: infoLoja.aviso,
+          linkFinal: infoLoja.linkFinal,
+          titulo: tituloFinal,
+          preco: precoFinal,
+          imagem: dadosWeb.imagem,
+          textos
+        }, { headers: cors });
+      } catch (e: any) {
+        return Response.json({ ok: false, erro: "Erro ao processar: " + e.message }, { headers: cors });
+      }
     }
-  ];
 
-  let indiceMolduraAtual = 0;
+    return new Response("Motor VendaMax 24/7 Ativo", { headers: cors });
+  },
+};
 
-  function salvarConfig() {
-    localStorage.setItem("vmax_shopee", document.getElementById("cfg-shopee").value.trim());
-    localStorage.setItem("vmax_amazon", document.getElementById("cfg-amazon").value.trim());
-    alert("✅ Códigos de afiliada salvos com sucesso!");
-  }
+function extrairMlb(link: string) {
+  const m = link.match(/(MLB-?\d{6,})/i);
+  return m ? m[1].replace("-", "").toUpperCase() : null;
+}
 
-  async function carregarAcervoD1() {
-    try {
-      const resp = await fetch("/api/acervo");
-      const json = await resp.json();
-      if (!json.ok || !json.itens) return;
+function faxinarEInjetarLink(raw: string, ids: any) {
+  try {
+    const u = new URL(raw);
+    const domain = u.hostname.toLowerCase();
+    let linkPuro = u.origin + u.pathname;
 
-      const moldurasD1 = json.itens.filter(function(i) { return i.tipo === "moldura"; }).map(function(i) {
-        return { titulo: i.titulo, estilo: JSON.parse(i.conteudo) };
-      });
-      if (moldurasD1.length > 0) moldurasDisponiveis = moldurasD1;
+    // 1. AMAZON
+    if (domain.includes("amazon.") || domain.includes("amzn.")) {
+      const matchAsin = u.pathname.match(/\/(?:dp|gp\/product)\/([A-Z0-9]{10})/i);
+      if (matchAsin) linkPuro = `https://amazon.com.br{matchAsin[1].toUpperCase()}`;
+      const tag = (ids.amazon || "").trim();
+      if (tag) {
+        return { loja: "Amazon", linkFinal: `${linkPuro}?tag=${tag}`, aviso: "" };
+      }
+      return { loja: "Amazon", linkFinal: linkPuro, aviso: "Link limpo! Salve sua Tag Amazon para comissionar." };
+    }
 
-      const ctas = json.itens.filter(function(i) { return i.tipo === "cta"; });
-      const musicas = json.itens.filter(function(i) { return i.tipo === "musica"; });
+    // 2. SHOPEE
+    if (domain.includes("shopee.") || domain.includes("shp.ee")) {
+      const trackId = (ids.shopee || "").trim();
+      if (trackId) {
+        return { loja: "Shopee", linkFinal: `${linkPuro}?uls_trackid=${trackId}`, aviso: "" };
+      }
+      return { loja: "Shopee", linkFinal: linkPuro, aviso: "Link limpo! Salve seu ID Shopee para comissionar." };
+    }
 
-      const box = document.getElementById("box-acervo");
-      if (!box) return;
-      box.innerHTML = "";
-
-      const tituloCta = document.createElement("strong");
-      tituloCta.style.color = "var(--ouro)";
-      tituloCta.textContent = "🔥 CTAs de Urgência Prontos:";
-      box.appendChild(tituloCta);
-
-      const divCtas = document.createElement("div");
-      divCtas.style.cssText = "display:flex; flex-wrap:wrap; gap:6px; margin:8px 0 14px;";
-      ctas.forEach(function(c) {
-        const btn = document.createElement("button");
-        btn.className = "btn-sec";
-        btn.textContent = c.titulo;
-        btn.onclick = function() {
-          navigator.clipboard.writeText(c.conteudo);
-          alert("📋 CTA copiado: " + c.conteudo);
+    // 3. MERCADO LIVRE
+    if (domain.includes("mercadolivre.") || domain.includes("mercadolibre.") || domain.includes("meli.la")) {
+      const mlb = extrairMlb(raw);
+      const word = (ids.mlWord || "").trim();
+      const tool = (ids.mlTool || "").trim();
+      if (mlb && word && tool) {
+        return {
+          loja: "Mercado Livre",
+          linkFinal: `https://mercadolivre.com.br{mlb}?matt_word=${word}&matt_tool=${tool}`,
+          aviso: ""
         };
-        divCtas.appendChild(btn);
-      });
-      box.appendChild(divCtas);
-
-      const tituloMus = document.createElement("strong");
-      tituloMus.style.color = "var(--rosa)";
-      tituloMus.textContent = "🎶 Sugestões de Trilhas Livres para Reels / Status:";
-      box.appendChild(tituloMus);
-
-      musicas.forEach(function(m) {
-        const p = document.createElement("p");
-        p.style.cssText = "margin:6px 0; padding:8px 10px; background:#10071B; border-radius:10px; font-size:13px;";
-        p.textContent = "🎵 " + m.titulo + " — " + m.conteudo;
-        box.appendChild(p);
-      });
-    } catch (e) {
-      const box = document.getElementById("box-acervo");
-      if (box) box.textContent = "Acervo offline ativo.";
-    }
-  }
-
-  function renderizarBotoesMoldura() {
-    const bar = document.getElementById("lista-molduras");
-    if (!bar) return;
-    bar.innerHTML = "";
-    moldurasDisponiveis.forEach(function(m, idx) {
-      const btn = document.createElement("button");
-      btn.className = "btn-sec";
-      if (idx === indiceMolduraAtual) {
-        btn.style.background = "var(--ouro)";
-        btn.style.color = "#130920";
-        btn.style.borderColor = "var(--ouro)";
       }
-      btn.textContent = m.titulo;
-      btn.onclick = function() {
-        indiceMolduraAtual = idx;
-        renderizarBotoesMoldura();
-        aplicarTemaCartaz();
+      const destinoLimpo = mlb ? `https://mercadolivre.com.br{mlb}` : linkPuro;
+      return {
+        loja: "Mercado Livre",
+        linkFinal: destinoLimpo,
+        aviso: "Link limpo! Salve seu matt_word e matt_tool para rastrear comissão."
       };
-      bar.appendChild(btn);
+    }
+
+    // 4. MAGALU
+    if (domain.includes("magazinevoce.") || domain.includes("magazineluiza.") || domain.includes("maga.lu")) {
+      const lojaMagalu = (ids.magalu || "").trim().replace(/^\/+|\/+$/g, "");
+      let caminho = u.pathname.replace(/^\/magazine[^/]+/i, "");
+      if (!caminho.startsWith("/")) caminho = "/" + caminho;
+      if (lojaMagalu) {
+        return {
+          loja: "Magalu",
+          linkFinal: `https://magazinevoce.com.br{lojaMagalu}${caminho}`,
+          aviso: ""
+        };
+      }
+      return {
+        loja: "Magalu",
+        linkFinal: linkPuro,
+        aviso: "Salve o nome da sua loja Magalu para trocar automaticamente."
+      };
+    }
+
+    return { loja: "Oferta", linkFinal: linkPuro, aviso: "" };
+  } catch {
+    return { loja: "Oferta", linkFinal: raw, aviso: "" };
+  }
+}
+
+async function extrairDadosProduto(url: string) {
+  let titulo = "";
+  let preco = "";
+  let imagem = "";
+  let urlReal = url;
+
+  try {
+    const resp = await fetch(url, {
+      redirect: "follow",
+      headers: { "User-Agent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://google.com)" }
     });
-  }
+    if (resp.url) urlReal = resp.url;
+    const html = await resp.text();
 
-  async function processarOferta() {
-    const link = document.getElementById("input-link").value.trim();
-    if (!link) return alert("Cole o link da oferta primeiro!");
+    const ogTitle = html.match(/<meta[^>]+property=["']og:title["'][^>]+content=["']([^"']+)["']/i)
+      || html.match(/<title[^>]*>([^<]+)<\/title>/i);
+    if (ogTitle && ogTitle[1]) titulo = ogTitle[1].replace(/\s+/g, " ").trim().slice(0, 90);
 
-    const btn = document.getElementById("btn-gerar");
-    const status = document.getElementById("status-msg");
-    btn.disabled = true;
-    status.textContent = "⏳ Motor na nuvem buscando dados e gerando textos...";
+    const ogImg = html.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i);
+    if (ogImg && ogImg[1]) imagem = ogImg[1];
 
+    const matchPreco = html.match(/R\$\s?\d{1,3}(?:\.\d{3})*,\d{2}/);
+    if (matchPreco) preco = matchPreco[0];
+  } catch {}
+  return { titulo, preco, imagem, urlReal };
+}
+
+async function gerarTextosOferta(env: Env, loja: string, titulo: string, preco: string, link: string) {
+  if (env.GEMINI_API_KEY) {
     try {
-      const resp = await fetch("/api/processar", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          link: link,
-          ids: {
-            shopee: localStorage.getItem("vmax_shopee") || "",
-            amazon: localStorage.getItem("vmax_amazon") || ""
-          }
-        })
-      });
-
-      const res = await resp.json();
-      if (!res.ok) {
-        alert(res.erro || "Não foi possível ler o link.");
-        return;
-      }
-
-      dadosAtuais = res;
-      document.getElementById("res-faixa").textContent = "✦ " + res.loja.toUpperCase() + " ✦";
-      document.getElementById("res-titulo").textContent = res.titulo;
-      document.getElementById("res-preco").textContent = res.preco;
-
-      const img = document.getElementById("res-img");
-      if (res.imagem) {
-        img.src = res.imagem;
-        img.classList.remove("hidden");
-      } else {
-        img.classList.add("hidden");
-      }
-
-      renderizarBotoesMoldura();
-      aplicarTemaCartaz();
-      renderizarCopys(res.textos || []);
-
-      document.getElementById("area-resultado").classList.remove("hidden");
-      document.getElementById("area-resultado").scrollIntoView({ behavior: "smooth" });
-      status.textContent = "✅ Oferta montada com sucesso!";
-    } catch (e) {
-      alert("❌ Erro de conexão com o Worker.");
-      status.textContent = "";
-    } finally {
-      btn.disabled = false;
-    }
-  }
-  function aplicarTemaCartaz() {
-    const tema = moldurasDisponiveis[indiceMolduraAtual].estilo;
-    const cartaz = document.getElementById("cartaz-vintage");
-    const faixa = document.getElementById("res-faixa");
-    const molduraFoto = document.querySelector(".cartaz-moldura-foto");
-    const selo = document.getElementById("res-preco");
-    const rodape = document.getElementById("res-rodape");
-
-    if (!cartaz) return;
-
-    cartaz.style.background = tema.bg;
-    cartaz.style.color = tema.texto;
-    cartaz.style.borderColor = tema.primaria;
-
-    faixa.style.background = tema.primaria;
-    faixa.style.color = tema.bg;
-
-    molduraFoto.style.borderColor = tema.primaria;
-    selo.style.background = tema.destaque;
-    rodape.textContent = "✦ " + (tema.selo || "OFERTA ESPECIAL") + " • GARANTA NO LINK ✦";
+      const prompt = `Crie 3 opções curtas e persuasivas de anúncio para WhatsApp (com emojis, sem enrolação) para este produto da loja ${loja}: "${titulo}", preço "${preco}", link "${link}". Separe cada opção apenas com ###.`;
+      const res = await fetch(
+        `https://googleapis.com{env.GEMINI_API_KEY}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+        }
+      );
+      const data: any = await res.json();
+      const bruto = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+      const lista = bruto.split("###").map((s: string) => s.trim()).filter(Boolean);
+      if (lista.length >= 2) return lista.slice(0, 3);
+    } catch {}
   }
 
-  function renderizarCopys(lista) {
-    const box = document.getElementById("lista-copys");
-    if (!box) return;
-    box.innerHTML = "";
-
-    lista.forEach(function(texto, i) {
-      const card = document.createElement("div");
-      card.className = "copy-box";
-
-      const cabecalho = document.createElement("div");
-      cabecalho.style.cssText = "font-size:12px; font-weight:800; color:var(--ouro); margin-bottom:6px;";
-      cabecalho.textContent = "✨ Opção " + (i + 1) + " (Edite se quiser):";
-
-      const area = document.createElement("textarea");
-      area.className = "field";
-      area.style.height = "110px";
-      area.value = texto;
-
-      const btnZap = document.createElement("button");
-      btnZap.className = "btn-zap";
-      btnZap.textContent = "📲 Disparar no WhatsApp";
-      btnZap.onclick = function() {
-        const ehCelular = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-        const base = ehCelular ? "https://whatsapp.com" : "https://whatsapp.com";
-        window.open(base + encodeURIComponent(area.value), "_blank");
-      };
-
-      const btnCopiar = document.createElement("button");
-      btnCopiar.className = "btn-sec";
-      btnCopiar.style.width = "100%";
-      btnCopiar.style.marginTop = "8px";
-      btnCopiar.textContent = "📋 Copiar Texto";
-      btnCopiar.onclick = function() {
-        navigator.clipboard.writeText(area.value);
-        alert("✅ Texto copiado!");
-      };
-
-      card.appendChild(cabecalho);
-      card.appendChild(area);
-      card.appendChild(btnZap);
-      card.appendChild(btnCopiar);
-      box.appendChild(card);
-    });
-  }
-  // === PASSO 2: FUNÇÕES DA TRAVA DE ACESSO E DA CENTRAL ADMIN ===
-  function copiarPixVendaMax() {
-    navigator.clipboard.writeText("17992644042");
-    alert("✅ Chave PIX (17992644042) copiada! Após o pagamento, envie o comprovante para receber sua chave.");
-  }
-
-  async function validarMinhaChave(chaveSalva) {
-    const campo = document.getElementById("input-chave-acesso");
-    const chave = (chaveSalva || campo.value || "").trim().toUpperCase();
-    if (!chave) return alert("Digite sua chave de assinatura!");
-
-    try {
-      const resp = await fetch("/api/validar-chave", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ chave: chave })
-      });
-      const res = await resp.json();
-
-      if (!res.ok) {
-        localStorage.removeItem("vmax_chave_ativa");
-        document.getElementById("tela-bloqueio").classList.remove("hidden");
-        if (!chaveSalva) alert("❌ " + (res.erro || "Chave inválida ou vencida."));
-        return;
-      }
-
-      localStorage.setItem("vmax_chave_ativa", chave);
-      document.getElementById("tela-bloqueio").classList.add("hidden");
-      if (!chaveSalva) alert("✅ Bem-vinda(o), " + res.nome + "! Acesso liberado até " + res.validade);
-    } catch (e) {
-      if (!chaveSalva) alert("❌ Erro ao validar chave no servidor.");
-    }
-  }
-
-  function abrirCentralAdmin() {
-    const painel = document.getElementById("painel-admin");
-    painel.classList.toggle("hidden");
-  }
-
-  async function carregarResumoAdmin() {
-    const admKey = document.getElementById("input-admin-key").value.trim();
-    if (!admKey) return alert("Digite sua ADMIN_KEY!");
-
-    try {
-      const resp = await fetch("/api/admin/resumo", {
-        headers: { "x-admin-key": admKey }
-      });
-      const res = await resp.json();
-
-      if (!res.ok) return alert("❌ " + (res.erro || "Senha ADMIN_KEY incorreta."));
-
-      sessionStorage.setItem("vmax_adm_key", admKey);
-      document.getElementById("admin-login-box").classList.add("hidden");
-      document.getElementById("admin-conteudo").classList.remove("hidden");
-
-      document.getElementById("adm-total-vendas").textContent = res.totalVendas || 0;
-      document.getElementById("adm-ativas").textContent = res.ativas || 0;
-
-      const listaDiv = document.getElementById("adm-lista-afiliadas");
-      listaDiv.innerHTML = "";
-      (res.assinantes || []).forEach(function(a) {
-        const linha = document.createElement("div");
-        linha.style.cssText = "padding:6px 8px; border-bottom:1px solid rgba(255,255,255,0.08); display:flex; justify-content:space-between;";
-        linha.textContent = a.nome + " • " + a.chave + " (Vence: " + a.validade + ")";
-        listaDiv.appendChild(linha);
-      });
-    } catch (e) {
-      alert("❌ Erro ao conectar com a Central Admin.");
-    }
-  }
-
-  async function gerarChaveAdmin() {
-    const admKey = sessionStorage.getItem("vmax_adm_key") || document.getElementById("input-admin-key").value.trim();
-    const nome = document.getElementById("adm-nome-cliente").value.trim();
-    const dias = document.getElementById("adm-dias-plano").value;
-
-    if (!nome) return alert("Digite o nome da afiliada!");
-
-    try {
-      const resp = await fetch("/api/admin/gerar-chave", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-admin-key": admKey
-        },
-        body: JSON.stringify({ nome: nome, dias: dias })
-      });
-      const res = await resp.json();
-
-      if (!res.ok) return alert("❌ " + (res.erro || "Erro ao gerar chave."));
-
-      const box = document.getElementById("adm-chave-gerada");
-      box.classList.remove("hidden");
-      box.textContent = "✅ Chave gerada: " + res.chave + " (Válida até " + res.validade + ") — Já copiada!";
-      navigator.clipboard.writeText(res.chave);
-      document.getElementById("adm-nome-cliente").value = "";
-      carregarResumoAdmin();
-    } catch (e) {
-      alert("❌ Erro ao gerar chave no servidor.");
-    }
-  }
-
-   window.addEventListener("DOMContentLoaded", function() {
-    document.getElementById("cfg-shopee").value = localStorage.getItem("vmax_shopee") || "";
-    document.getElementById("cfg-amazon").value = localStorage.getItem("vmax_amazon") || "";
-    carregarAcervoD1();
-
-    const chaveSalva = localStorage.getItem("vmax_chave_ativa");
-    if (chaveSalva) {
-      document.getElementById("input-chave-acesso").value = chaveSalva;
-      validarMinhaChave(chaveSalva);
-    }
-  });
-
+  return [
+    `🚨 *ACHADINHO ${loja.toUpperCase()}!*\n✨ *${titulo}*\n💰 Por apenas: *${preco}*\n\n🛒 Garanta o seu antes que acabe 👇\n${link}`,
+    `🔥 *PREÇO IMBATÍVEL NA ${loja.toUpperCase()}!*\n📦 ${titulo}\n🏷️ Saindo por: *${preco}*\n\n👉 Clique para aproveitar agora:\n${link}`,
+    `💖 *SELEÇÃO VIP DO DIA!*\n🛍️ *${titulo}*\n✨ Valor promocional: *${preco}*\n\n⚡ Corre aqui 👇\n${link}`
+  ];
+}
