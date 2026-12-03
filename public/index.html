@@ -112,6 +112,60 @@
 <body>
 
 <div class="container">
+    <!-- TRAVA DE ACESSO (AFILIADA) -->
+  <div id="tela-bloqueio" class="card" style="border-color: var(--ouro); text-align: center;">
+    <h2 style="color: var(--ouro);">🔐 Acesso Exclusivo VendaMax</h2>
+    <p style="font-size: 13px; color: var(--suave);">Digite sua chave de assinatura ou assine no PIX para liberar o motor 24/7.</p>
+    <input type="text" id="input-chave-acesso" class="field" placeholder="Ex: MAR-30D-4821" style="text-align: center; text-transform: uppercase;">
+    <button class="btn-ouro" onclick="validarMinhaChave()">🔓 Liberar Meu Acesso</button>
+    <div style="margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--borda); font-size: 13px;">
+      <strong style="color: var(--rosa);">Ainda não tem chave?</strong><br>
+      <span style="color: var(--suave);">30 dias: R$ 12 • 90 dias: R$ 30 • 180 dias: R$ 54</span><br>
+      <button class="btn-sec" style="margin-top: 8px; width: 100%;" onclick="copiarPixVendaMax()">💠 Copiar Chave PIX (17992644042)</button>
+    </div>
+  </div>
+
+  <!-- BOTÃO DISCRETO DA CENTRAL ADMIN -->
+  <div style="text-align: right; margin-bottom: 10px;">
+    <button class="btn-sec" style="font-size: 11px; padding: 5px 10px;" onclick="abrirCentralAdmin()">⚙️ Central Admin</button>
+  </div>
+
+  <!-- PAINEL ADMIN PROTEGIDO POR ADMIN_KEY -->
+  <div id="painel-admin" class="card hidden" style="border-color: var(--ouro); background: #160B26;">
+    <h2>📊 Central de Controle (Vendas & Afiliadas)</h2>
+    <div id="admin-login-box">
+      <input type="password" id="input-admin-key" class="field" placeholder="Digite sua ADMIN_KEY secreta...">
+      <button class="btn-ouro" onclick="carregarResumoAdmin()">🔓 Entrar no Painel</button>
+    </div>
+
+    <div id="admin-conteudo" class="hidden">
+      <div class="grid-2" style="margin-bottom: 12px;">
+        <div style="background: #10071B; padding: 12px; border-radius: 12px; text-align: center; border: 1px solid var(--borda);">
+          <div style="font-size: 11px; color: var(--suave);">TOTAL DE VENDAS</div>
+          <div id="adm-total-vendas" style="font-size: 24px; font-weight: 800; color: var(--ouro);">0</div>
+        </div>
+        <div style="background: #10071B; padding: 12px; border-radius: 12px; text-align: center; border: 1px solid var(--borda);">
+          <div style="font-size: 11px; color: var(--suave);">AFILIADAS ATIVAS</div>
+          <div id="adm-ativas" style="font-size: 24px; font-weight: 800; color: var(--zap);">0</div>
+        </div>
+      </div>
+
+      <label class="label">➕ Gerar Nova Chave (Após receber PIX):</label>
+      <input type="text" id="adm-nome-cliente" class="field" placeholder="Nome da afiliada (Ex: Mariana Silva)">
+      <div class="grid-2" style="margin-top: 8px;">
+        <select id="adm-dias-plano" class="field">
+          <option value="30">30 Dias (R$ 12)</option>
+          <option value="90">90 Dias (R$ 30)</option>
+          <option value="180">180 Dias (R$ 54)</option>
+        </select>
+        <button class="btn-ouro" style="margin-top: 0;" onclick="gerarChaveAdmin()">⚡ Gerar Chave</button>
+      </div>
+      <div id="adm-chave-gerada" class="hidden" style="margin-top: 10px; padding: 10px; background: #10071B; border: 1px solid var(--zap); border-radius: 10px; font-size: 13px;"></div>
+
+      <label class="label" style="margin-top: 14px;">📋 Lista de Afiliadas Cadastradas:</label>
+      <div id="adm-lista-afiliadas" style="max-height: 180px; overflow-y: auto; font-size: 12px;"></div>
+    </div>
+  </div>
   <header>
     <h1>⚡ VENDAMAX STUDIO</h1>
     <p>Motor 24/7 Multi-Seller & Cartazes Retrô Anos 60/70</p>
