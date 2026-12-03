@@ -140,7 +140,36 @@
     <button id="btn-gerar" class="btn-ouro" onclick="processarOferta()">✨ Buscar Produto & Montar Cartaz Retrô</button>
     <p id="status-msg" style="font-size:13px; color:var(--ouro); text-align:center; margin:8px 0 0;"></p>
   </div>
-<script>
+  <!-- 3. RESULTADO: CARTAZ VINTAGE & TEXTOS -->
+  <div id="area-resultado" class="hidden">
+    <div class="card">
+      <h2>🎨 3. Cartaz Retrô Anos 60/70</h2>
+      <div id="lista-molduras" class="temas-row"></div>
+
+      <div id="cartaz-vintage" class="cartaz-vintage">
+        <div id="res-faixa" class="cartaz-faixa">✦ OFERTA VIP ✦</div>
+        <div id="res-titulo" class="cartaz-titulo">Produto em Promoção</div>
+        <div class="cartaz-moldura-foto">
+          <img id="res-img" alt="Produto" class="hidden">
+        </div>
+        <div id="res-preco" class="cartaz-selo-preco">R$ 99,00</div>
+        <div id="res-rodape" class="cartaz-rodape">✦ GARANTA O SEU NO LINK ✦</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>📣 4. Textos Prontos para Disparar</h2>
+      <div id="lista-copys"></div>
+    </div>
+  </div>
+
+  <!-- 4. ACERVO CRIATIVO DO BANCO D1 -->
+  <div class="card">
+    <h2>📚 5. Cofre Criativo (CTAs & Trilhas)</h2>
+    <div id="box-acervo">Carregando acervo do banco D1...</div>
+  </div>
+</div>
+  <script>
   let dadosAtuais = {
     loja: "Oferta VIP",
     titulo: "Produto em Promoção",
