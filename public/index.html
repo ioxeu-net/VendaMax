@@ -452,12 +452,117 @@
       box.appendChild(card);
     });
   }
+  // === PASSO 2: FUNÇÕES DA TRAVA DE ACESSO E DA CENTRAL ADMIN ===
+  function copiarPixVendaMax() {
+    navigator.clipboard.writeText("17992644042");
+    alert("✅ Chave PIX (17992644042) copiada! Após o pagamento, envie o comprovante para receber sua chave.");
+  }
 
-  window.addEventListener("DOMContentLoaded", function() {
+  async function validarMinhaChave(chaveSalva) {
+    const campo = document.getElementById("input-chave-acesso");
+    const chave = (chaveSalva || campo.value || "").trim().toUpperCase();
+    if (!chave) return alert("Digite sua chave de assinatura!");
+
+    try {
+      const resp = await fetch("/api/validar-chave", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ chave: chave })
+      });
+      const res = await resp.json();
+
+      if (!res.ok) {
+        localStorage.removeItem("vmax_chave_ativa");
+        document.getElementById("tela-bloqueio").classList.remove("hidden");
+        if (!chaveSalva) alert("❌ " + (res.erro || "Chave inválida ou vencida."));
+        return;
+      }
+
+      localStorage.setItem("vmax_chave_ativa", chave);
+      document.getElementById("tela-bloqueio").classList.add("hidden");
+      if (!chaveSalva) alert("✅ Bem-vinda(o), " + res.nome + "! Acesso liberado até " + res.validade);
+    } catch (e) {
+      if (!chaveSalva) alert("❌ Erro ao validar chave no servidor.");
+    }
+  }
+
+  function abrirCentralAdmin() {
+    const painel = document.getElementById("painel-admin");
+    painel.classList.toggle("hidden");
+  }
+
+  async function carregarResumoAdmin() {
+    const admKey = document.getElementById("input-admin-key").value.trim();
+    if (!admKey) return alert("Digite sua ADMIN_KEY!");
+
+    try {
+      const resp = await fetch("/api/admin/resumo", {
+        headers: { "x-admin-key": admKey }
+      });
+      const res = await resp.json();
+
+      if (!res.ok) return alert("❌ " + (res.erro || "Senha ADMIN_KEY incorreta."));
+
+      sessionStorage.setItem("vmax_adm_key", admKey);
+      document.getElementById("admin-login-box").classList.add("hidden");
+      document.getElementById("admin-conteudo").classList.remove("hidden");
+
+      document.getElementById("adm-total-vendas").textContent = res.totalVendas || 0;
+      document.getElementById("adm-ativas").textContent = res.ativas || 0;
+
+      const listaDiv = document.getElementById("adm-lista-afiliadas");
+      listaDiv.innerHTML = "";
+      (res.assinantes || []).forEach(function(a) {
+        const linha = document.createElement("div");
+        linha.style.cssText = "padding:6px 8px; border-bottom:1px solid rgba(255,255,255,0.08); display:flex; justify-content:space-between;";
+        linha.textContent = a.nome + " • " + a.chave + " (Vence: " + a.validade + ")";
+        listaDiv.appendChild(linha);
+      });
+    } catch (e) {
+      alert("❌ Erro ao conectar com a Central Admin.");
+    }
+  }
+
+  async function gerarChaveAdmin() {
+    const admKey = sessionStorage.getItem("vmax_adm_key") || document.getElementById("input-admin-key").value.trim();
+    const nome = document.getElementById("adm-nome-cliente").value.trim();
+    const dias = document.getElementById("adm-dias-plano").value;
+
+    if (!nome) return alert("Digite o nome da afiliada!");
+
+    try {
+      const resp = await fetch("/api/admin/gerar-chave", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-admin-key": admKey
+        },
+        body: JSON.stringify({ nome: nome, dias: dias })
+      });
+      const res = await resp.json();
+
+      if (!res.ok) return alert("❌ " + (res.erro || "Erro ao gerar chave."));
+
+      const box = document.getElementById("adm-chave-gerada");
+      box.classList.remove("hidden");
+      box.textContent = "✅ Chave gerada: " + res.chave + " (Válida até " + res.validade + ") — Já copiada!";
+      navigator.clipboard.writeText(res.chave);
+      document.getElementById("adm-nome-cliente").value = "";
+      carregarResumoAdmin();
+    } catch (e) {
+      alert("❌ Erro ao gerar chave no servidor.");
+    }
+  }
+
+   window.addEventListener("DOMContentLoaded", function() {
     document.getElementById("cfg-shopee").value = localStorage.getItem("vmax_shopee") || "";
     document.getElementById("cfg-amazon").value = localStorage.getItem("vmax_amazon") || "";
     carregarAcervoD1();
+
+    const chaveSalva = localStorage.getItem("vmax_chave_ativa");
+    if (chaveSalva) {
+      document.getElementById("input-chave-acesso").value = chaveSalva;
+      validarMinhaChave(chaveSalva);
+    }
   });
-</script>
-</body>
-</html>
+
