@@ -55,13 +55,15 @@
       background: #FFFFFF; overflow: hidden; display: flex; align-items: center; justify-content: center;
     }
     .cartaz-moldura-foto img { width: 100%; height: 100%; object-fit: cover; }
+    .cartaz-preco-de { font-size: 13px; text-decoration: line-through; opacity: 0.75; font-weight: 700; margin-top: 6px; }
     .cartaz-selo-preco {
       display: inline-block; background: #D9532F; color: #FFFFFF; padding: 10px 22px; border-radius: 14px;
-      margin-top: 8px; font-size: 22px; font-weight: 800; transform: rotate(-2deg); box-shadow: 0 6px 14px rgba(0, 0, 0, 0.25);
+      margin-top: 6px; font-size: 22px; font-weight: 800; transform: rotate(-2deg); box-shadow: 0 6px 14px rgba(0, 0, 0, 0.25);
     }
     .cartaz-rodape { margin-top: 12px; font-size: 11px; font-weight: 700; opacity: 0.85; border-top: 1px dashed currentColor; padding-top: 8px; }
     .temas-row { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin-bottom: 10px; }
     .copy-box { background: #10071B; border: 1px solid var(--borda); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+    .link-box { background: #10071B; border: 1px dashed var(--ouro); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; }
     .hidden { display: none !important; }
   </style>
 </head>
@@ -119,49 +121,97 @@
   <div id="app-liberado" class="hidden">
     <header>
       <h1>⚡ VENDAMAX STUDIO</h1>
-      <p>Motor 24/7 Multi-Seller & Cartazes Retrô Anos 60/70</p>
+      <p>Motor 24/7 Multi-Seller • Estilo Lu Creator & Cartazes Retrô</p>
     </header>
 
     <div class="card">
-      <h2>🔑 1. Seus Códigos de Afiliada</h2>
+      <h2>🔑 1. Meus Dados de Afiliada (Preenche 1 vez)</h2>
+      <label class="label">Seu Nome / Assinatura nos Anúncios (Opcional):</label>
+      <input type="text" id="cfg-nome" class="field" placeholder="Ex: Achadinhos da Mari">
       <div class="grid-2">
         <div><label class="label">ID Shopee (uls_trackid):</label><input type="text" id="cfg-shopee" class="field" placeholder="Ex: 18338650355"></div>
         <div><label class="label">Tag Amazon:</label><input type="text" id="cfg-amazon" class="field" placeholder="Ex: sualoja-20"></div>
         <div><label class="label">Loja Magalu:</label><input type="text" id="cfg-magalu" class="field" placeholder="Ex: magazinehdmicroloja"></div>
-        <div><label class="label">ML matt_word:</label><input type="text" id="cfg-mlword" class="field" placeholder="Ex: ml2024..."></div>
+        <div><label class="label">ML matt_tool:</label><input type="text" id="cfg-mltool" class="field" placeholder="Ex: 12345678"></div>
       </div>
-      <label class="label">ML matt_tool:</label>
-      <input type="text" id="cfg-mltool" class="field" placeholder="Ex: 21171981">
-      <button class="btn-sec" style="width:100%; margin-top:10px;" onclick="salvarConfig()">💾 Salvar Todos os IDs no Aparelho</button>
+      <label class="label">ML matt_word (Sua etiqueta):</label>
+      <input type="text" id="cfg-mlword" class="field" placeholder="Ex: maria-potes">
+
+      <div style="margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--borda);">
+        <label class="label">🪄 Descobrir meu matt_tool e matt_word automaticamente:</label>
+        <div class="grid-2">
+          <input type="text" id="input-descobrir-ml" class="field" placeholder="Cole um link longo gerado pelo ML...">
+          <button class="btn-sec" onclick="descobrirMattML()">🔍 Descobrir Matt</button>
+        </div>
+      </div>
+
+      <button class="btn-sec" style="width:100%; margin-top:12px;" onclick="salvarConfig()">💾 Salvar Todos os Dados no Aparelho</button>
+
+      <div class="grid-2" style="margin-top: 10px;">
+        <a href="https://www.magazinevoce.com.br/lucreator" target="_blank" rel="noopener" class="btn-sec" style="text-align:center; text-decoration:none; display:flex; align-items:center; justify-content:center;">🛍️ Parceiro Magalu / Lu Creator</a>
+        <a href="https://www.mercadolivre.com.br/afiliados/linkbuilder#hub" target="_blank" rel="noopener" class="btn-sec" style="text-align:center; text-decoration:none; display:flex; align-items:center; justify-content:center;">🤝 Link Builder ML (meli.la)</a>
+      </div>
     </div>
 
     <div class="card">
-      <h2>🚀 2. Cole o Link da Oferta</h2>
+      <h2>🚀 2. Criar Oferta + Cartaz Retrô</h2>
+      <label class="label">Link do Produto (pode ser sujo, com sid, utm, /up/MLBU...):</label>
       <input type="text" id="input-link" class="field" placeholder="Cole link da Shopee, Amazon, Magalu ou Mercado Livre...">
-      <button id="btn-gerar" class="btn-ouro" onclick="processarOferta()">✨ Buscar Produto & Montar Cartaz Retrô</button>
+
+      <label class="label">Nome do Produto (Opcional — preenche sozinho se deixar vazio):</label>
+      <input type="text" id="input-titulo-manual" class="field" placeholder="Ex: Conjunto 5 Potes Herméticos">
+
+      <div class="grid-2">
+        <div>
+          <label class="label">Preço De (Opcional):</label>
+          <input type="text" id="input-preco-de" class="field" placeholder="Ex: R$ 89,90">
+        </div>
+        <div>
+          <label class="label">Preço Por (Opcional):</label>
+          <input type="text" id="input-preco-por" class="field" placeholder="Ex: R$ 49,90">
+        </div>
+      </div>
+
+      <button id="btn-gerar" class="btn-ouro" onclick="processarOferta()">✨ Gerar Oferta + Cartaz + 3 CTAs</button>
       <p id="status-msg" style="font-size:13px; color:var(--ouro); text-align:center; margin:8px 0 0;"></p>
     </div>
 
     <div id="area-resultado" class="hidden">
       <div class="card">
-        <h2>🎨 3. Cartaz Retrô Anos 60/70</h2>
+        <h2>🔗 3. Links Faxinados & Rastreio Oficial</h2>
+        <div class="link-box">
+          <div style="font-size:11px; font-weight:800; color:var(--rosa);">🧹 URL LIMPA (Cole no Link Builder ML para gerar seu meli.la):</div>
+          <input type="text" id="out-link-limpo" class="field" style="margin:6px 0; font-size:12px;" readonly>
+          <button class="btn-sec" style="width:100%;" onclick="copiarCampo('out-link-limpo', 'URL limpa copiada!')">📋 Copiar URL Limpa</button>
+        </div>
+        <div class="link-box">
+          <div style="font-size:11px; font-weight:800; color:var(--ouro);">🎯 URL COM SEU ID INJETADO (Pronta para conferir/usar):</div>
+          <input type="text" id="out-link-final" class="field" style="margin:6px 0; font-size:12px;" readonly>
+          <button class="btn-sec" style="width:100%;" onclick="copiarCampo('out-link-final', 'URL com seu ID copiada!')">📋 Copiar URL com ID</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>🎨 4. Prévia da Vitrine & Cartaz Retrô Anos 60/70</h2>
         <div id="lista-molduras" class="temas-row"></div>
         <div id="cartaz-vintage" class="cartaz-vintage">
           <div id="res-faixa" class="cartaz-faixa">✦ OFERTA VIP ✦</div>
           <div id="res-titulo" class="cartaz-titulo">Produto em Promoção</div>
           <div class="cartaz-moldura-foto"><img id="res-img" alt="Produto" class="hidden"></div>
+          <div id="res-preco-de" class="cartaz-preco-de hidden"></div>
           <div id="res-preco" class="cartaz-selo-preco">R$ 99,00</div>
           <div id="res-rodape" class="cartaz-rodape">✦ GARANTA O SEU NO LINK ✦</div>
         </div>
       </div>
+
       <div class="card">
-        <h2>📣 4. Textos Prontos para Disparar</h2>
+        <h2>📣 5. 3 CTAs Prontas para Disparar</h2>
         <div id="lista-copys"></div>
       </div>
     </div>
 
     <div class="card">
-      <h2>📚 5. Cofre Criativo (CTAs & Trilhas)</h2>
+      <h2>📚 6. Cofre Criativo (CTAs & Trilhas)</h2>
       <div id="box-acervo">Carregando acervo do banco D1...</div>
     </div>
   </div>
@@ -177,12 +227,38 @@
   ];
 
   function salvarConfig() {
+    localStorage.setItem("vmax_nome", document.getElementById("cfg-nome").value.trim());
     localStorage.setItem("vmax_shopee", document.getElementById("cfg-shopee").value.trim());
     localStorage.setItem("vmax_amazon", document.getElementById("cfg-amazon").value.trim());
     localStorage.setItem("vmax_magalu", document.getElementById("cfg-magalu").value.trim());
     localStorage.setItem("vmax_mlword", document.getElementById("cfg-mlword").value.trim());
     localStorage.setItem("vmax_mltool", document.getElementById("cfg-mltool").value.trim());
-    alert("✅ Todos os códigos de afiliada foram salvos!");
+    alert("✅ Todos os seus dados de afiliada foram salvos!");
+  }
+
+  function descobrirMattML() {
+    const link = document.getElementById("input-descobrir-ml").value.trim();
+    if (!link) return alert("Cole um link longo gerado pelo Mercado Livre primeiro!");
+    try {
+      const u = new URL(link);
+      const tool = u.searchParams.get("matt_tool") || "";
+      const word = u.searchParams.get("matt_word") || "";
+      if (!tool && !word) {
+        return alert("❌ Não encontrei matt_tool ou matt_word nesse link. Cole a URL longa gerada no Gerador de Links do ML.");
+      }
+      if (tool) document.getElementById("cfg-mltool").value = tool;
+      if (word) document.getElementById("cfg-mlword").value = word;
+      salvarConfig();
+      alert("✅ Encontrado! matt_tool: " + tool + " | matt_word: " + word);
+    } catch (e) {
+      alert("❌ Link inválido. Cole a URL completa começando com https://");
+    }
+  }
+
+  function copiarCampo(idCampo, msg) {
+    const val = document.getElementById(idCampo).value;
+    navigator.clipboard.writeText(val);
+    alert("✅ " + msg);
   }
 
   function copiarPixVendaMax() {
@@ -355,7 +431,7 @@
     const btn = document.getElementById("btn-gerar");
     const status = document.getElementById("status-msg");
     btn.disabled = true;
-    status.textContent = "⏳ Faxinando link e montando cartaz retrô...";
+    status.textContent = "⏳ Limpando link, montando vitrine e gerando CTAs...";
 
     try {
       const resp = await fetch("/api/processar", {
@@ -363,7 +439,11 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           link: link,
+          tituloManual: document.getElementById("input-titulo-manual").value.trim(),
+          precoDe: document.getElementById("input-preco-de").value.trim(),
+          precoPor: document.getElementById("input-preco-por").value.trim(),
           ids: {
+            nomeAfiliada: localStorage.getItem("vmax_nome") || "",
             shopee: localStorage.getItem("vmax_shopee") || "",
             amazon: localStorage.getItem("vmax_amazon") || "",
             magalu: localStorage.getItem("vmax_magalu") || "",
@@ -381,8 +461,19 @@
       }
 
       dadosAtuais = res;
+      document.getElementById("out-link-limpo").value = res.linkLimpo || res.linkFinal;
+      document.getElementById("out-link-final").value = res.linkFinal;
       document.getElementById("res-faixa").textContent = "✦ " + res.loja.toUpperCase() + " ✦";
       document.getElementById("res-titulo").textContent = res.titulo;
+
+      const elPrecoDe = document.getElementById("res-preco-de");
+      if (res.precoDe) {
+        elPrecoDe.textContent = "De: " + res.precoDe;
+        elPrecoDe.classList.remove("hidden");
+      } else {
+        elPrecoDe.classList.add("hidden");
+      }
+
       document.getElementById("res-preco").textContent = res.preco;
 
       const img = document.getElementById("res-img");
@@ -398,7 +489,7 @@
       renderizarCopys(res.textos || []);
 
       document.getElementById("area-resultado").classList.remove("hidden");
-      status.textContent = res.avisoLoja ? "⚠️ " + res.avisoLoja : "✅ Link faxinado e oferta pronta!";
+      status.textContent = res.avisoLoja ? "💡 " + res.avisoLoja : "✅ Link faxinado e oferta pronta!";
     } catch (e) {
       alert("❌ Erro de conexão com o Worker.");
       status.textContent = "";
@@ -418,11 +509,11 @@
 
       const cab = document.createElement("div");
       cab.style.cssText = "font-size:12px; font-weight:800; color:var(--ouro); margin-bottom:6px;";
-      cab.textContent = "✨ Opção " + (i + 1) + " (Edite se quiser):";
+      cab.textContent = "✨ CTA " + (i + 1) + " (Edite se quiser):";
 
       const area = document.createElement("textarea");
       area.className = "field";
-      area.style.height = "110px";
+      area.style.height = "120px";
       area.value = texto;
 
       const btnZap = document.createElement("button");
@@ -438,10 +529,10 @@
       btnCopiar.className = "btn-sec";
       btnCopiar.style.width = "100%";
       btnCopiar.style.marginTop = "8px";
-      btnCopiar.textContent = "📋 Copiar Texto";
+      btnCopiar.textContent = "📋 Copiar CTA";
       btnCopiar.onclick = function() {
         navigator.clipboard.writeText(area.value);
-        alert("✅ Texto copiado!");
+        alert("✅ CTA copiada!");
       };
 
       card.appendChild(cab);
@@ -453,6 +544,7 @@
   }
 
   window.addEventListener("DOMContentLoaded", function() {
+    document.getElementById("cfg-nome").value = localStorage.getItem("vmax_nome") || "";
     document.getElementById("cfg-shopee").value = localStorage.getItem("vmax_shopee") || "";
     document.getElementById("cfg-amazon").value = localStorage.getItem("vmax_amazon") || "";
     document.getElementById("cfg-magalu").value = localStorage.getItem("vmax_magalu") || "";
