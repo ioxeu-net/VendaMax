@@ -104,22 +104,33 @@ export default {
         const dadosWeb = await extrairDadosProduto(linkBruto);
         const infoLoja = faxinarEInjetarLink(dadosWeb.urlReal || linkBruto, ids);
 
-        const tituloFinal = body.tituloManual || dadosWeb.titulo || `Oferta Especial ${infoLoja.loja}`;
-        const precoFinal = body.precoManual || dadosWeb.preco || "Confira no link";
+        const tituloFinal = (body.tituloManual || "").trim() || dadosWeb.titulo || `Oferta Especial ${infoLoja.loja}`;
+        const precoDe = (body.precoDe || "").trim();
+        const precoPor = (body.precoPor || "").trim() || dadosWeb.preco || "Confira no link";
 
-        const textos = await gerarTextosOferta(env, infoLoja.loja, tituloFinal, precoFinal, infoLoja.linkFinal);
+        const textos = await gerarTextosOferta(
+          env,
+          infoLoja.loja,
+          tituloFinal,
+          precoDe,
+          precoPor,
+          infoLoja.linkFinal,
+          ids.nomeAfiliada || ""
+        );
 
         await env.DB.prepare(
           "INSERT INTO historico_ofertas (loja, titulo, preco, link_final) VALUES (?, ?, ?, ?)"
-        ).bind(infoLoja.loja, tituloFinal, precoFinal, infoLoja.linkFinal).run();
+        ).bind(infoLoja.loja, tituloFinal, precoPor, infoLoja.linkFinal).run();
 
         return Response.json({
           ok: true,
           loja: infoLoja.loja,
           avisoLoja: infoLoja.aviso,
+          linkLimpo: infoLoja.linkLimpo,
           linkFinal: infoLoja.linkFinal,
           titulo: tituloFinal,
-          preco: precoFinal,
+          precoDe: precoDe,
+          preco: precoPor,
           imagem: dadosWeb.imagem,
           textos
         }, { headers: cors });
@@ -132,9 +143,19 @@ export default {
   },
 };
 
-function extrairMlb(link: string) {
-  const m = link.match(/(MLB-?\d{6,})/i);
-  return m ? m[1].replace("-", "").toUpperCase() : null;
+function extrairMlbReal(rawUrl: string) {
+  try {
+    const decodificada = decodeURIComponent(rawUrl);
+    const itemMatch = decodificada.match(/item_id[:=](MLB-?\d{6,})/i);
+    if (itemMatch) return itemMatch[1].replace("-", "").toUpperCase();
+    const pMatch = decodificada.match(/\/p\/(MLB-?\d{6,})/i);
+    if (pMatch) return pMatch[1].replace("-", "").toUpperCase();
+    const geralMatch = decodificada.match(/(MLB-?\d{6,})/i);
+    return geralMatch ? geralMatch[1].replace("-", "").toUpperCase() : null;
+  } catch {
+    const m = rawUrl.match(/(MLB-?\d{6,})/i);
+    return m ? m[1].replace("-", "").toUpperCase() : null;
+  }
 }
 
 function faxinarEInjetarLink(raw: string, ids: any) {
@@ -149,37 +170,42 @@ function faxinarEInjetarLink(raw: string, ids: any) {
       if (matchAsin) linkPuro = `https://www.amazon.com.br/dp/${matchAsin[1].toUpperCase()}`;
       const tag = (ids.amazon || "").trim();
       if (tag) {
-        return { loja: "Amazon", linkFinal: `${linkPuro}?tag=${tag}`, aviso: "" };
+        return { loja: "Amazon", linkLimpo: linkPuro, linkFinal: `${linkPuro}?tag=${tag}`, aviso: "" };
       }
-      return { loja: "Amazon", linkFinal: linkPuro, aviso: "Link limpo! Salve sua Tag Amazon para comissionar." };
+      return { loja: "Amazon", linkLimpo: linkPuro, linkFinal: linkPuro, aviso: "Link limpo! Salve sua Tag Amazon para comissionar." };
     }
 
     // 2. SHOPEE
     if (domain.includes("shopee.") || domain.includes("shp.ee")) {
       const trackId = (ids.shopee || "").trim();
       if (trackId) {
-        return { loja: "Shopee", linkFinal: `${linkPuro}?uls_trackid=${trackId}`, aviso: "" };
+        return { loja: "Shopee", linkLimpo: linkPuro, linkFinal: `${linkPuro}?uls_trackid=${trackId}`, aviso: "" };
       }
-      return { loja: "Shopee", linkFinal: linkPuro, aviso: "Link limpo! Salve seu ID Shopee para comissionar." };
+      return { loja: "Shopee", linkLimpo: linkPuro, linkFinal: linkPuro, aviso: "Link limpo! Salve seu ID Shopee para comissionar." };
     }
 
-    // 3. MERCADO LIVRE
+    // 3. MERCADO LIVRE (Suporta /up/MLBU...?pdp_filters=item_id%3AMLB...)
     if (domain.includes("mercadolivre.") || domain.includes("mercadolibre.") || domain.includes("meli.la")) {
-      const mlb = extrairMlb(raw);
+      const mlb = extrairMlbReal(raw);
+      const slugMatch = u.pathname.match(/^\/([^/]+)\/(?:p|up)\//i);
+      const slug = slugMatch ? `/${slugMatch[1]}` : "";
+      const linkLimpoMl = mlb ? `https://www.mercadolivre.com.br${slug}/p/${mlb}` : linkPuro;
+
       const word = (ids.mlWord || "").trim();
       const tool = (ids.mlTool || "").trim();
       if (mlb && word && tool) {
         return {
           loja: "Mercado Livre",
-          linkFinal: `https://mercadolivre.com.br/p/${mlb}?matt_word=${word}&matt_tool=${tool}`,
-          aviso: ""
+          linkLimpo: linkLimpoMl,
+          linkFinal: `${linkLimpoMl}?matt_tool=${tool}&matt_word=${word}`,
+          aviso: "Cole a URL Limpa no Link Builder do ML para gerar seu meli.la oficial!"
         };
       }
-      const destinoLimpo = mlb ? `https://mercadolivre.com.br/p/${mlb}` : linkPuro;
       return {
         loja: "Mercado Livre",
-        linkFinal: destinoLimpo,
-        aviso: "Link limpo! Salve seu matt_word e matt_tool para rastrear comissão."
+        linkLimpo: linkLimpoMl,
+        linkFinal: linkLimpoMl,
+        aviso: "URL limpa pronta! Cole no Link Builder do ML para copiar seu meli.la."
       };
     }
 
@@ -189,22 +215,25 @@ function faxinarEInjetarLink(raw: string, ids: any) {
       let caminho = u.pathname.replace(/^\/magazine[^/]+/i, "");
       if (!caminho.startsWith("/")) caminho = "/" + caminho;
       if (lojaMagalu) {
+        const destino = `https://www.magazinevoce.com.br/${lojaMagalu}${caminho}`;
         return {
           loja: "Magalu",
-          linkFinal: `https://www.magazinevoce.com.br/${lojaMagalu}${caminho}`,
-          aviso: ""
+          linkLimpo: destino,
+          linkFinal: destino,
+          aviso: "Dica: gere o link oficial no app Parceiro Magalu / Lu Creator para garantir comissão."
         };
       }
       return {
         loja: "Magalu",
+        linkLimpo: linkPuro,
         linkFinal: linkPuro,
-        aviso: "Salve o nome da sua loja Magalu para trocar automaticamente."
+        aviso: "Salve o nome da sua loja Magalu (ex: magazinehdmicroloja) e gere o link no Parceiro Magalu."
       };
     }
 
-    return { loja: "Oferta", linkFinal: linkPuro, aviso: "" };
+    return { loja: "Oferta", linkLimpo: linkPuro, linkFinal: linkPuro, aviso: "" };
   } catch {
-    return { loja: "Oferta", linkFinal: raw, aviso: "" };
+    return { loja: "Oferta", linkLimpo: raw, linkFinal: raw, aviso: "" };
   }
 }
 
@@ -235,10 +264,25 @@ async function extrairDadosProduto(url: string) {
   return { titulo, preco, imagem, urlReal };
 }
 
-async function gerarTextosOferta(env: Env, loja: string, titulo: string, preco: string, link: string) {
+async function gerarTextosOferta(
+  env: Env,
+  loja: string,
+  titulo: string,
+  precoDe: string,
+  precoPor: string,
+  link: string,
+  nomeAfiliada: string
+) {
+  const assinatura = nomeAfiliada ? `
+✨ Curadoria: *${nomeAfiliada}*` : "";
+  const blocoPreco = precoDe
+    ? `❌ De: ~${precoDe}~
+🔥 Por apenas: *${precoPor}*`
+    : `💰 Por apenas: *${precoPor}*`;
+
   if (env.GEMINI_API_KEY) {
     try {
-      const prompt = `Crie 3 opções curtas e persuasivas de anúncio para WhatsApp (com emojis, sem enrolação) para este produto da loja ${loja}: "${titulo}", preço "${preco}", link "${link}". Separe cada opção apenas com ###.`;
+      const prompt = `Crie 3 opções curtas e persuasivas de anúncio para WhatsApp (com emojis, sem enrolação) para este produto da loja ${loja}: "${titulo}", ${precoDe ? `de ${precoDe} por ${precoPor}` : `preço "${precoPor}"`}, link "${link}"${nomeAfiliada ? `, assinado por ${nomeAfiliada}` : ""}. Separe cada opção apenas com ###.`;
       const res = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent?key=${env.GEMINI_API_KEY}`,
         {
@@ -257,19 +301,19 @@ async function gerarTextosOferta(env: Env, loja: string, titulo: string, preco: 
   return [
     `🚨 *ACHADINHO ${loja.toUpperCase()}!*
 ✨ *${titulo}*
-💰 Por apenas: *${preco}*
+${blocoPreco}${assinatura}
 
 🛒 Garanta o seu antes que acabe 👇
 ${link}`,
     `🔥 *PREÇO IMBATÍVEL NA ${loja.toUpperCase()}!*
 📦 ${titulo}
-🏷️ Saindo por: *${preco}*
+${blocoPreco}${assinatura}
 
 👉 Clique para aproveitar agora:
 ${link}`,
     `💖 *SELEÇÃO VIP DO DIA!*
 🛍️ *${titulo}*
-✨ Valor promocional: *${preco}*
+${blocoPreco}${assinatura}
 
 ⚡ Corre aqui 👇
 ${link}`
