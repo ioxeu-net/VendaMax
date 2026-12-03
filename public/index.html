@@ -4,9 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>VendaMax Studio • Terminal & Cartazes Retrô</title>
-  <link rel="preconnect" href="https://googleapis.com">
-  <link rel="preconnect" href="https://gstatic.com" crossorigin>
-  <link href="https://googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Playfair+Display:ital,wght@0,800;1,800&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Playfair+Display:ital,wght@0,800;1,800&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg: #130920; --surface: #1E1033; --surface-2: #2A1747;
@@ -159,12 +159,14 @@
         <div id="lista-copys"></div>
       </div>
     </div>
+
     <div class="card">
       <h2>📚 5. Cofre Criativo (CTAs & Trilhas)</h2>
       <div id="box-acervo">Carregando acervo do banco D1...</div>
     </div>
   </div>
 </div>
+
 <script>
   let dadosAtuais = { loja: "Oferta VIP", titulo: "Produto", preco: "R$ 99", imagem: "", linkFinal: "" };
   let indiceMolduraAtual = 0;
@@ -222,59 +224,6 @@
     document.getElementById("painel-admin").classList.toggle("hidden");
   }
 
-  async function carregarResumoAdmin() {
-    const admKey = document.getElementById("input-admin-key").value.trim();
-    if (!admKey) return alert("Digite sua ADMIN_KEY!");
-
-    try {
-      const resp = await fetch("/api/admin/resumo", { headers: { "x-admin-key": admKey } });
-      const res = await resp.json();
-      if (!res.ok) return alert("❌ " + (res.erro || "Senha ADMIN_KEY incorreta."));
-
-      sessionStorage.setItem("vmax_adm_key", admKey);
-      document.getElementById("admin-login-box").classList.add("hidden");
-      document.getElementById("admin-conteudo").classList.remove("hidden");
-      document.getElementById("adm-total-vendas").textContent = res.totalVendas || 0;
-      document.getElementById("adm-ativas").textContent = res.ativas || 0;
-
-      const listaDiv = document.getElementById("adm-lista-afiliadas");
-      listaDiv.innerHTML = "";
-      (res.assinantes || []).forEach(function(a) {
-        const linha = document.createElement("div");
-        linha.style.cssText = "padding:6px 8px; border-bottom:1px solid rgba(255,255,255,0.08);";
-        linha.textContent = a.nome + " • " + a.chave + " (Vence: " + a.validade + ")";
-        listaDiv.appendChild(linha);
-      });
-    } catch (e) {
-      alert("❌ Erro ao conectar com a Central Admin.");
-    }
-  }
-
-  async function gerarChaveAdmin() {
-    const admKey = sessionStorage.getItem("vmax_adm_key") || document.getElementById("input-admin-key").value.trim();
-    const nome = document.getElementById("adm-nome-cliente").value.trim();
-    const dias = document.getElementById("adm-dias-plano").value;
-    if (!nome) return alert("Digite o nome da afiliada!");
-
-    try {
-      const resp = await fetch("/api/admin/gerar-chave", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "x-admin-key": admKey },
-        body: JSON.stringify({ nome: nome, dias: dias })
-      });
-      const res = await resp.json();
-      if (!res.ok) return alert("❌ " + (res.erro || "Erro ao gerar chave."));
-
-      const box = document.getElementById("adm-chave-gerada");
-      box.classList.remove("hidden");
-      box.textContent = "✅ Chave: " + res.chave + " (Válida até " + res.validade + ") — Copiada!";
-      navigator.clipboard.writeText(res.chave);
-      document.getElementById("adm-nome-cliente").value = "";
-      carregarResumoAdmin();
-    } catch (e) {
-      alert("❌ Erro ao gerar chave no servidor.");
-    }
-  }
   async function carregarResumoAdmin() {
     const admKey = document.getElementById("input-admin-key").value.trim();
     if (!admKey) return alert("Digite sua ADMIN_KEY!");
@@ -357,6 +306,7 @@
       });
     } catch (e) {}
   }
+
   function renderizarBotoesMoldura() {
     const bar = document.getElementById("lista-molduras");
     if (!bar) return;
@@ -480,7 +430,7 @@
       btnZap.textContent = "📲 Disparar no WhatsApp";
       btnZap.onclick = function() {
         const ehCelular = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-        const base = ehCelular ? "https://whatsapp.com" : "https://whatsapp.com";
+        const base = ehCelular ? "https://api.whatsapp.com/send?text=" : "https://web.whatsapp.com/send?text=";
         window.open(base + encodeURIComponent(area.value), "_blank");
       };
 
