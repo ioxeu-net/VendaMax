@@ -1,6 +1,7 @@
 export interface Env {
   DB: D1Database;
   GEMINI_API_KEY?: string;
+  ADMIN_KEY?: string;
 }
 
 export default {
@@ -9,27 +10,79 @@ export default {
     const cors = {
       "Access-Control-Allow-Origin": "*",
       "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type",
+      "Access-Control-Allow-Headers": "Content-Type, x-admin-key",
     };
 
     if (request.method === "OPTIONS") return new Response(null, { headers: cors });
 
-    // 1. LISTA ACERVO CRIATIVO (MOLDURAS ANOS 60/70, CTAS E TRILHAS)
-    if (url.pathname === "/api/acervo" && request.method === "GET") {
-      const { results } = await env.DB.prepare("SELECT * FROM acervo_criativo ORDER BY id DESC").all();
-      return Response.json({ ok: true, itens: results }, { headers: cors });
+    // 1. VALIDA CHAVE DA AFILIADA NO BANCO D1
+    if (url.pathname === "/api/validar-chave" && request.method === "POST") {
+      try {
+        const body: any = await request.json();
+        const chave = (body.chave || "").trim().toUpperCase();
+        const row: any = await env.DB.prepare("SELECT * FROM assinantes WHERE chave = ? AND ativo = 1").bind(chave).first();
+
+        if (!row) {
+          return Response.json({ ok: false, erro: "Chave não encontrada ou bloqueada." }, { headers: cors });
+        }
+
+        const hoje = new Date().toISOString().slice(0, 10);
+        if (row.validade < hoje) {
+          return Response.json({ ok: false, erro: `Sua assinatura venceu em ${row.validade}. Renove no PIX.` }, { headers: cors });
+        }
+
+        return Response.json({ ok: true, nome: row.nome, validade: row.validade }, { headers: cors });
+      } catch (e: any) {
+        return Response.json({ ok: false, erro: "Erro ao validar: " + e.message }, { headers: cors });
+      }
     }
 
-    // 2. ADICIONA NOVO ITEM AO ACERVO CRIATIVO (ADMIN)
-    if (url.pathname === "/api/acervo" && request.method === "POST") {
+    // 2. CENTRAL ADMIN: RESUMO DE VENDAS E AFILIADAS ATIVAS
+    if (url.pathname === "/api/admin/resumo" && request.method === "GET") {
+      const admKey = request.headers.get("x-admin-key") || "";
+      if (!env.ADMIN_KEY || admKey !== env.ADMIN_KEY) {
+        return Response.json({ ok: false, erro: "ADMIN_KEY inválida." }, { status: 401, headers: cors });
+      }
+
+      const { results } = await env.DB.prepare("SELECT * FROM assinantes ORDER BY validade DESC").all();
+      const lista = results || [];
+      const hoje = new Date().toISOString().slice(0, 10);
+      const ativas = lista.filter((a: any) => a.ativo === 1 && a.validade >= hoje).length;
+
+      return Response.json({
+        ok: true,
+        totalVendas: lista.length,
+        ativas: ativas,
+        assinantes: lista
+      }, { headers: cors });
+    }
+
+    // 3. CENTRAL ADMIN: GERAR NOVA CHAVE DE ASSINATURA
+    if (url.pathname === "/api/admin/gerar-chave" && request.method === "POST") {
+      const admKey = request.headers.get("x-admin-key") || "";
+      if (!env.ADMIN_KEY || admKey !== env.ADMIN_KEY) {
+        return Response.json({ ok: false, erro: "ADMIN_KEY inválida." }, { status: 401, headers: cors });
+      }
+
       const body: any = await request.json();
-      await env.DB.prepare("INSERT INTO acervo_criativo (tipo, titulo, conteudo) VALUES (?, ?, ?)")
-        .bind(body.tipo, body.titulo, body.conteudo)
-        .run();
-      return Response.json({ ok: true }, { headers: cors });
-    }
+      const nome = (body.nome || "Afiliada").trim();
+      const dias = parseInt(body.dias || "30", 10);
 
-    // 3. MOTOR PRINCIPAL: DESEMBRULHA, FAXINA, INJETA ID DA USUÁRIA E GERA COPY
+      const prefixo = nome.replace(/[^a-zA-Z]/g, "").toUpperCase().slice(0, 3).padEnd(3, "X");
+      const aleatorio = Math.floor(1000 + Math.random() * 9000);
+      const novaChave = `${prefixo}-${dias}D-${aleatorio}`;
+
+      const dataVenc = new Date();
+      dataVenc.setDate(dataVenc.getDate() + dias);
+      const validadeStr = dataVenc.toISOString().slice(0, 10);
+
+      await env.DB.prepare("INSERT INTO assinantes (chave, nome, ciclo, validade, ativo) VALUES (?, ?, ?, ?, 1)")
+        .bind(novaChave, nome, `${dias}D`, validadeStr)
+        .run();
+
+      return Response.json({ ok: true, chave: novaChave, validade: validadeStr }, { headers: cors });
+    }
+    // 5. MOTOR PRINCIPAL: DESEMBRULHA, FAXINA, INJETA ID DA USUÁRIA E GERA COPY
     if (url.pathname === "/api/processar" && request.method === "POST") {
       try {
         const body: any = await request.json();
@@ -40,19 +93,14 @@ export default {
           return Response.json({ ok: false, erro: "Cole o link do produto." }, { headers: cors });
         }
 
-        // Passo 1: Segue redirecionamento de links curtos e extrai dados do produto
         const dadosWeb = await extrairDadosProduto(linkBruto);
-
-        // Passo 2: Faxina parâmetros antigos e injeta APENAS o ID informado pela usuária
         const infoLoja = faxinarEInjetarLink(dadosWeb.urlReal || linkBruto, ids);
 
         const tituloFinal = body.tituloManual || dadosWeb.titulo || `Oferta Especial ${infoLoja.loja}`;
         const precoFinal = body.precoManual || dadosWeb.preco || "Confira no link";
 
-        // Passo 3: Gera 3 opções de texto persuasivo (Gemini gratuito ou templates reserva)
         const textos = await gerarTextosOferta(env, infoLoja.loja, tituloFinal, precoFinal, infoLoja.linkFinal);
 
-        // Passo 4: Registra no histórico do Banco D1
         await env.DB.prepare(
           "INSERT INTO historico_ofertas (loja, titulo, preco, link_final) VALUES (?, ?, ?, ?)"
         ).bind(infoLoja.loja, tituloFinal, precoFinal, infoLoja.linkFinal).run();
@@ -85,7 +133,6 @@ function faxinarEInjetarLink(raw: string, ids: any) {
   try {
     const u = new URL(raw);
     const domain = u.hostname.toLowerCase();
-    // Faxina total: apaga qualquer tag, matt_word, matt_tool, uls_trackid, fbclid, utm e extraParams
     let linkPuro = u.origin + u.pathname;
 
     // 1. AMAZON
@@ -143,7 +190,7 @@ function faxinarEInjetarLink(raw: string, ids: any) {
       return {
         loja: "Magalu",
         linkFinal: linkPuro,
-        aviso: "Salve o nome da sua loja Magalu (ex: magazinehdmicroloja) para trocar automaticamente."
+        aviso: "Salve o nome da sua loja Magalu para trocar automaticamente."
       };
     }
 
